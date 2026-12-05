@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一碗汤 · 海龟汤推理小馆 — 你提问，AI 主持，猜出汤底</title>
+<meta name="description" content="海龟汤推理游戏：给你一个离奇的故事开头，你只能问是非问题，AI 主持人回答是或否，一步步逼近真相。免费开玩，看看你几问能破案。">
+<style>
+:root{--bg:#16120e;--panel:#201913;--panel2:#2a2118;--ink:#ece3d4;--mut:#a89880;--acc:#e0a458;--acc2:#c8402a;--line:#3a2f22;--good:#7fb069}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+a{color:var(--acc)}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px}
+header{border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;height:60px;gap:12px}
+.logo{font-family:"Songti SC",STSong,Georgia,serif;font-size:24px;font-weight:700;letter-spacing:.06em}
+.logo b{color:var(--acc);font-weight:700}
+.hd .r{margin-left:auto;font-size:13px;color:var(--mut)}
+.hero{padding:52px 0 8px;text-align:center}
+.hero h1{font-family:"Songti SC",STSong,Georgia,serif;font-size:40px;line-height:1.25;letter-spacing:.03em}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mut);margin:16px auto 6px;max-width:560px;font-size:16.5px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:30px 0 6px;border-top:1px solid var(--line);text-align:center}
+.rule{padding:16px 10px;border-bottom:1px solid var(--line)}
+.rule+.rule{border-left:1px solid var(--line)}
+.rule .n{font-family:ui-monospace,Menlo,monospace;color:var(--acc);font-size:12px;letter-spacing:.15em}
+.rule p{font-size:14px;color:var(--mut);margin-top:4px}
+h2.sec{font-family:"Songti SC",STSong,Georgia,serif;font-size:24px;margin:34px 0 6px}
+.sub{color:var(--mut);font-size:14.5px;margin-bottom:16px}
+.soups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding-bottom:10px}
+.soup{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;cursor:pointer;transition:border-color .15s}
+.soup:hover{border-color:var(--acc)}
+.soup.locked{cursor:default;opacity:.75}
+.soup.locked:hover{border-color:var(--line)}
+.soup .meta{display:flex;gap:8px;font-size:12px;color:var(--mut);font-family:ui-monospace,Menlo,monospace;letter-spacing:.05em}
+.soup .meta .d{color:var(--acc)}
+.soup h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:20px;margin:8px 0 6px}
+.soup p{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.soup .foot{margin-top:12px;font-size:13px;color:var(--acc)}
+.soup.locked .foot{color:var(--mut)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;color:var(--mut);font-size:13px;text-align:center}
+.view{display:none}.view.on{display:block}
+.game{max-width:720px;margin:26px auto 40px}
+.ghead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ghead h2{font-family:"Songti SC",STSong,Georgia,serif;font-size:26px}
+.ghead .stat{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut)}
+.surface{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:4px;padding:18px 20px;margin:16px 0;font-size:16.5px;line-height:1.8}
+.clues{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.clue{font-size:12.5px;border:1px dashed var(--line);color:var(--mut);border-radius:99px;padding:3px 12px}
+.clue.hit{border:1px solid var(--good);color:var(--good);border-style:solid}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;height:340px;overflow-y:auto;margin-top:12px}
+.msg{margin:10px 0;display:flex}
+.msg .b{max-width:82%;padding:9px 14px;border-radius:10px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.msg.me{justify-content:flex-end}
+.msg.me .b{background:var(--acc);color:#1d1503;border-bottom-right-radius:2px}
+.msg.host .b{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:2px}
+.msg.sys{justify-content:center}
+.msg.sys .b{background:none;color:var(--mut);font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.verdict{font-weight:700}
+.v-yes{color:var(--good)}.v-no{color:#e07a5f}.v-irr{color:var(--mut)}.v-close{color:var(--acc)}
+.askrow{display:flex;gap:8px;margin-top:12px}
+.askrow input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:12px 14px;font-size:15px;font-family:inherit}
+.askrow input:focus{outline:1px solid var(--acc)}
+.btn{background:var(--acc);color:#1d1503;border:none;border-radius:4px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#eeb76e}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--acc);background:transparent}
+.btn.red{background:var(--acc2);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.grow2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.winbox{background:var(--panel);border:2px solid var(--acc);border-radius:6px;padding:28px;text-align:center;margin-top:16px}
+.winbox h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:28px;margin-bottom:6px}
+.winbox .rank{font-size:20px;color:var(--acc);margin:8px 0}
+.winbox p{color:var(--mut);font-size:14.5px}
+.winbox .truth{text-align:left;background:var(--panel2);border-radius:4px;padding:16px 18px;margin:16px 0;font-size:15px;line-height:1.8}
+.modal{position:fixed;inset:0;background:rgba(10,8,5,.8);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--acc);border-radius:6px;max-width:520px;width:100%;padding:26px}
+.modal h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:22px;margin-bottom:10px}
+.modal textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:11px 13px;font-size:15px;font-family:inherit;resize:vertical}
+.modal p{color:var(--mut);font-size:14.5px}
+@media(max-width:640px){.hero h1{font-size:30px}.rules{grid-template-columns:1fr}.rule+.rule{border-left:none}.chat{height:300px}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div class="logo">一碗<b>汤</b></div>
+  <div class="r">海龟汤推理小馆 · 每晚营业</div>
+</div></header>
+
+<!-- HOME -->
+<div class="view on" id="v-home"><div class="wrap">
+  <div class="hero">
+    <h1>故事只给你一个开头，<br>真相要你<em>一句句问出来</em>。</h1>
+    <p>这就是海龟汤：主持人知道全部真相，你只能提能用“是 / 否”回答的问题。问得越准，汤底浮现得越快。看看你几问能破一碗汤。</p>
+  </div>
+  <div class="rules">
+    <div class="rule"><div class="n">RULE 01</div><p>只能问是非题<br>主持人只答：是 · 否 · 不相关</p></div>
+    <div class="rule"><div class="n">RULE 02</div><p>问中关键点<br>会点亮“关键线索”进度</p></div>
+    <div class="rule"><div class="n">RULE 03</div><p>觉得通了<br>随时“揭汤底”一锤定音</p></div>
+  </div>
+  <h2 class="sec">今晚的汤单</h2>
+  <p class="sub">免费汤先上。带锁的是筹备中的汤包，上新会先通知留过邮箱的朋友。</p>
+  <div class="soups" id="soupList"></div>
+</div></div>
+
+<!-- GAME -->
+<div class="view" id="v-game"><div class="wrap"><div class="game">
+  <a href="#" onclick="backHome();return false" style="font-size:14px">← 回汤单</a>
+  <div class="ghead"><h2 id="gTitle"></h2><span class="stat" id="gStat"></span></div>
+  <div class="surface" id="gSurface"></div>
+  <div class="clues" id="gClues"></div>
+  <div class="chat" id="gChat"></div>
+  <div class="askrow">
+    <input id="gInput" placeholder="问一个是非问题，比如：这件事和天气有关吗？" maxlength="120"
+      onkeydown="if(event.key==='Enter')ask()">
+    <button class="btn" id="askBtn" onclick="ask()">提问</button>
+  </div>
+  <div class="grow2">
+    <button class="btn ghost" id="hintBtn" onclick="useHint()">要个提示（剩 2）</button>
+    <button class="btn ghost" onclick="openGuess()">我猜到汤底了</button>
+    <span style="flex:1"></span>
+    <button class="btn ghost" onclick="giveUp()">直接看汤底</button>
+  </div>
+  <div id="gWin"></div>
+</div></div></div>
+
+<!-- GUESS MODAL -->
+<div class="modal" id="mGuess"><div class="box">
+  <h3>说出你的汤底</h3>
+  <p>把你推理出的完整真相写下来。说中关键事实才算破汤——蒙对方向可不算。</p>
+  <textarea id="guessText" rows="4" placeholder="我认为真相是……"></textarea>
+  <div class="grow2" style="margin-top:14px">
+    <button class="btn red" id="guessBtn" onclick="submitGuess()">揭晓</button>
+    <button class="btn ghost" onclick="closeGuess()">再想想</button>
+  </div>
+</div></div>
+
+<!-- LOCK MODAL -->
+<div class="modal" id="mLock"><div class="box">
+  <h3>这碗汤还在灶上</h3>
+  <p>新汤包正在熬制中。留个邮箱，上新第一时间喊你来尝——顺便抢先免费解锁一碗。</p>
+  <div class="askrow" style="margin-top:14px">
+    <input id="lockEmail" type="email" placeholder="你的邮箱">
+    <button class="btn" onclick="joinList()">喊我</button>
+  </div>
+  <div class="grow2"><button class="btn ghost" onclick="document.getElementById('mLock').classList.remove('on')">先喝免费的</button></div>
+</div></div>
+
+<footer>一碗汤 · 海龟汤推理小馆 — 问题问得好，汤底自然浮。<br>反馈与投稿：<a href="mailto:ca1pher.xh@gmail.com">ca1pher.xh@gmail.com</a></footer>
+
+<script>
+const SOUPS = [
+{ id:"anniu", title:"够不到的按钮", cat:"入门 · 生活", diff:"简单", keys:3,
+surface:"一个男人住在 14 楼。每天早上，他坐电梯直接下到 1 楼；晚上回来时，却只坐到 10 楼，然后走楼梯上 14 楼。但奇怪的是——下雨天，他会直接坐电梯到 14 楼。他身体健康，电梯也没有故障。这是怎么回事？"},
+{ id:"yibei", title:"一杯水与一把枪", cat:"经典 · 脑筋急转弯", diff:"中等", keys:3,
+surface:"一个男人走进酒吧，向酒保要了一杯水。酒保看了他一眼，突然掏出一把枪指着他。男人愣了一下，然后微笑着说：“谢谢。”转身离开了酒吧。他没有喝到那杯水，却心满意足。为什么？"},
+{ id:"gangqin", title:"隔壁的钢琴声", cat:"悬疑 · 温情", diff:"中等", keys:4,
+surface:"独居老人每晚都能听见隔壁传来钢琴声，断断续续，持续了三年，他从不觉得吵。某天晚上，钢琴声没有响起。老人立刻报了警。警察赶到后，老人长舒一口气，连声道谢。隔壁到底发生了什么？"},
+{ id:"huochai", title:"沙漠里的火柴", cat:"经典 · 推理", diff:"困难", keys:4,
+surface:"一个人被发现死在沙漠中央，手里紧紧攥着一根没用过的火柴。周围几公里内没有任何脚印、车辙，也没有水源和建筑物。他是怎么来到这里的？那根火柴又意味着什么？"},
+{ id:"heying", title:"迟到的合影", cat:"汤包 · 温情", diff:"中等", locked:true,
+surface:"毕业十年聚会，全班拍了一张合影。照片洗出来后，大家发现照片里多了一个人——却没有一个人害怕，反而都红了眼眶。（筹备中）"},
+{ id:"qiaomen", title:"凌晨三点的敲门声", cat:"汤包 · 悬疑", diff:"困难", locked:true,
+surface:"连续七天，凌晨三点整，她家的门都会被敲响三下。监控里，门外空无一人。第八天，她没有等敲门声，而是提前打开了门。（筹备中）"}
+];
+let G = null;
+
+function renderSoups(){
+document.getElementById('soupList').innerHTML = SOUPS.map(s=>`
+<div class="soup${s.locked?' locked':''}" ${s.locked?`onclick="document.getElementById('mLock').classList.add('on')"`:`onclick="startGame('${s.id}')"`}>
+<div class="meta"><span>${s.cat}</span><span class="d">${s.diff}</span>${s.locked?'<span>· 未上桌</span>':''}</div>
+<h3>${s.title}</h3><p>${s.surface}</p>
+<div class="foot">${s.locked?'留邮箱，上新先尝 →':'开汤 →'}</div>
+</div>`).join('');
+}
+renderSoups();
+
+function show(v){
+document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+document.getElementById('v-'+v).classList.add('on'); window.scrollTo(0,0);
+}
+function backHome(){ G=null; show('home');}
+function esc(t){ const d=document.createElement('div'); d.textContent=t||''; return d.innerHTML;}
+
+function startGame(id){
+const s = SOUPS.find(x=>x.id===id);
+G = { id, title:s.title, keys:s.keys, hits:new Set(), q:0, t0:Date.now(), hints:2, over:false};
+document.getElementById('gTitle').textContent = '《'+s.title+'》';
+document.getElementById('gSurface').textContent = s.surface;
+document.getElementById('gWin').innerHTML = '';
+document.getElementById('hintBtn').textContent = '要个提示（剩 2）';
+renderClues(); renderStat();
+document.getElementById('gChat').innerHTML = '';
+sysMsg('汤已上桌。开始提问吧——记住，只能问是非题。');
+show('game');
+try{ navigator.sendBeacon('/api/ping?e=start');}catch(e){}
+}
+function renderClues(){
+let h = '';
+for(let i=0;i<G.keys;i++) h += `<span class="clue${G.hits.has(i)?' hit':''}" id="clue${i}">${G.hits.has(i)?'已点亮':'关键线索 '+(i+1)}</span>`;
+document.getElementById('gClues').innerHTML = h;
+}
+function renderStat(){
+const sec = Math.floor((Date.now()-G.t0)/1000);
+document.getElementById('gStat').textContent = `已问 ${G.q} 题 · 用时 ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+}
+setInterval(()=>{ if(G &&!G.over) renderStat();}, 1000);
+
+function addMsg(cls, html){
+const c = document.getElementById('gChat');
+const d = document.createElement('div'); d.className = 'msg '+cls;
+d.innerHTML = `<div class="b">${html}</div>`; c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+function sysMsg(t){ addMsg('sys', esc(t));}
+
+async function api(path, body){
+const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+if(!r.ok) throw new Error('api'); return r.json();
+}
+
+async function ask(){
+if(!G || G.over) return;
+const inp = document.getElementById('gInput');
+const q = inp.value.trim(); if(!q) return;
+inp.value = '';
+addMsg('me', esc(q)); G.q++; renderStat();
+const btn = document.getElementById('askBtn'); btn.disabled = true; btn.textContent = '主持中…';
+try{
+const d = await api('/api/ask', { soup:G.id, q, hits:[...G.hits]});
+const vmap = { yes:['是','v-yes'], no:['否','v-no'], irr:['不相关','v-irr'], close:['有点接近','v-close']};
+const v = vmap[d.v] || vmap.irr;
+let html = `<span class="verdict ${v[1]}">${v[0]}。</span> ` + esc(d.say||'');
+addMsg('host', html);
+if(d.keyHit!== null && d.keyHit!== undefined &&!G.hits.has(d.keyHit)){
+G.hits.add(d.keyHit);
+if(d.keyLabel){ const el = document.getElementById('clue'+d.keyHit); if(el) el.textContent = '✓ ' + d.keyLabel;}
+renderClues();
+sysMsg(`关键线索点亮 ${G.hits.size}/${G.keys}`);
+}
+}catch(e){ addMsg('host', '主持人刚走神了，这个问题没听清，再问一次吧。'); G.q--; renderStat();}
+btn.disabled = false; btn.textContent = '提问';
+}
+
+async function useHint(){
+if(!G || G.over) return;
+if(G.hints <= 0){ sysMsg('这碗汤的提示用完了，靠自己啦。'); return;}
+try{
+const d = await api('/api/hint', { soup:G.id, used: 2 - G.hints});
+if(d.hint){ G.hints--; document.getElementById('hintBtn').textContent = `要个提示（剩 ${G.hints}）`; addMsg('host', '<span class="verdict v-close">提示。</span> ' + esc(d.hint));}
+}catch(e){ sysMsg('提示没端上来，再试一次。');}
+}
+
+function openGuess(){ if(G &&!G.over) document.getElementById('mGuess').classList.add('on');}
+function closeGuess(){ document.getElementById('mGuess').classList.remove('on');}
+
+async function submitGuess(){
+const t = document.getElementById('guessText').value.trim();
+if(t.length < 10){ alert('多写一点，把真相说完整。'); return;}
+const btn = document.getElementById('guessBtn'); btn.disabled = true; btn.textContent = '品汤中…';
+try{
+const sec = Math.floor((Date.now()-G.t0)/1000);
+const d = await api('/api/guess', { soup:G.id, guess:t, questions:G.q, seconds:sec});
+if(d.win){ closeGuess(); winGame(d);}
+else { closeGuess(); addMsg('host', '<span class="verdict v-no">还不对。</span> ' + esc(d.say||'有些关键事实还没对上，继续问吧。'));}
+}catch(e){ alert('主持人走神了，再试一次。');}
+btn.disabled = false; btn.textContent = '揭晓';
+}
+
+async function giveUp(){
+if(!G || G.over) return;
+if(!confirm('确定直接看汤底？这一碗就算没破。')) return;
+try{ const d = await api('/api/giveup', { soup:G.id}); G.over = true;
+document.getElementById('gWin').innerHTML = `<div class="winbox"><h3>汤底揭晓</h3><div class="truth">${esc(d.truth)}</div><p>这碗没破没关系——知道真相后，刚才的每个问题都会变得有意思。</p><div class="grow2" style="justify-content:center;margin-top:14px"><button class="btn" onclick="startGame('${G.id}')">换个思路再战</button><button class="btn ghost" onclick="backHome()">回汤单</button></div></div>`;
+document.getElementById('gWin').scrollIntoView({behavior:'smooth'});
+}catch(e){ alert('汤底没端上来，再试一次。');}
+}
+
+function winGame(d){
+G.over = true;
+const sec = Math.floor((Date.now()-G.t0)/1000);
+const rank = G.q <= 8? '神汤手': G.q <= 14? '老汤客': G.q <= 22? '品汤人': '初入汤馆';
+const mm = Math.floor(sec/60), ss = String(sec%60).padStart(2,'0');
+document.getElementById('gWin').innerHTML = `<div class="winbox">
+<h3>破汤了！</h3><div class="rank">本碗评级：${rank}</div>
+<p>共提问 ${G.q} 次 · 用时 ${mm}:${ss} · 点亮线索 ${G.hits.size}/${G.keys}</p>
+<div class="truth"><b>完整汤底：</b>${esc(d.truth)}</div>
+<div class="grow2" style="justify-content:center">
+<button class="btn" onclick="shareResult('${rank}', ${G.q}, '${mm}:${ss}')">复制战绩，去晒一晒</button>
+<button class="btn ghost" onclick="backHome()">再来一碗</button>
+</div></div>`;
+document.getElementById('gWin').scrollIntoView({behavior:'smooth'});
+try{ navigator.sendBeacon('/api/ping?e=win');}catch(e){}
+}
+function shareResult(rank, q, t){
+const txt = `我在「一碗汤」破了《${G.title}》！评级，提问 ${q} 次，用时 ${t}。你觉得你几问能猜出汤底？来试试：` + location.origin;
+navigator.clipboard.writeText(txt).then(()=>alert('战绩已复制，去发给朋友挑战吧。')).catch(()=>alert(txt));
+}
+async function joinList(){
+const email = document.getElementById('lockEmail').value.trim();
+if(!email){ alert('先填邮箱。'); return;}
+try{ const d = await api('/api/waitlist', { email});
+if(d.ok){ alert('记下了！新汤上桌第一个喊你。'); document.getElementById('mLock').classList.remove('on');}
+else alert('邮箱好像不太对，再看看。');
+}catch(e){ alert('没记上，再试一次。');}
+}
+try{ navigator.sendBeacon('/api/ping?e=view');}catch(e){}
+</script>
+</body>
+</html>
