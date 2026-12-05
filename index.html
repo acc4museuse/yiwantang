@@ -2,91 +2,103 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>一碗汤 · 海龟汤推理小馆 — 你提问，AI 主持，猜出汤底</title>
-<meta name="description" content="海龟汤推理游戏：给你一个离奇的故事开头，你只能问是非问题，AI 主持人回答是或否，一步步逼近真相。免费开玩，看看你几问能破案。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>一碗汤 · 海龟汤推理小馆 — 你提问，老板判是或否，猜出汤底</title>
+<meta name="description" content="海龟汤推理游戏：给你一个离奇的故事开头，你只能问是非问题，老板回答是或否，一步步逼近真相。免费开玩，看看你几问能破案。">
 <style>
-:root{--bg:#16120e;--panel:#201913;--panel2:#2a2118;--ink:#ece3d4;--mut:#a89880;--acc:#e0a458;--acc2:#c8402a;--line:#3a2f22;--good:#7fb069}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+:root{--bg:#0b100e;--panel:#182420;--panel2:#21302a;--ink:#f3ead9;--mut:#a89a80;--acc:#f0a848;--acc2:#c8402a;--line:#33443a;--good:#8fce6e;--no:#e8805f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scrollbar-color:var(--line) transparent}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(120% 500px at 50% -80px,rgba(240,168,72,.14),transparent 70%),var(--bg);color:var(--ink);line-height:1.65;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior-y:none}
+input,textarea{user-select:text;-webkit-user-select:text;font-size:16px}
 a{color:var(--acc)}
-.wrap{max-width:880px;margin:0 auto;padding:0 18px}
-header{border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;height:60px;gap:12px}
-.logo{font-family:"Songti SC",STSong,Georgia,serif;font-size:24px;font-weight:700;letter-spacing:.06em}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:rgba(11,16,14,.85);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.hd{display:flex;align-items:center;height:56px;gap:12px}
+.logo{font-family:"Songti SC",STSong,Georgia,serif;font-size:23px;font-weight:700;letter-spacing:.06em}
 .logo b{color:var(--acc);font-weight:700}
-.hd .r{margin-left:auto;font-size:13px;color:var(--mut)}
-.hero{padding:52px 0 8px;text-align:center}
-.hero h1{font-family:"Songti SC",STSong,Georgia,serif;font-size:40px;line-height:1.25;letter-spacing:.03em}
-.hero h1 em{font-style:normal;color:var(--acc)}
-.hero p{color:var(--mut);margin:16px auto 6px;max-width:560px;font-size:16.5px}
-.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:30px 0 6px;border-top:1px solid var(--line);text-align:center}
-.rule{padding:16px 10px;border-bottom:1px solid var(--line)}
-.rule+.rule{border-left:1px solid var(--line)}
-.rule .n{font-family:ui-monospace,Menlo,monospace;color:var(--acc);font-size:12px;letter-spacing:.15em}
-.rule p{font-size:14px;color:var(--mut);margin-top:4px}
-h2.sec{font-family:"Songti SC",STSong,Georgia,serif;font-size:24px;margin:34px 0 6px}
-.sub{color:var(--mut);font-size:14.5px;margin-bottom:16px}
-.soups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding-bottom:10px}
-.soup{background:linear-gradient(160deg,var(--panel),#241b12);border:1px solid var(--line);border-radius:6px;padding:20px;cursor:pointer;transition:border-color .15s,transform .15s;animation:fadeUp .5s both}
-.soup:hover{transform:translateY(-3px)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
-.clue.hit{animation:pop .45s}
-@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-.confetti{position:absolute;width:8px;height:14px;top:-10px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(340px) rotate(560deg);opacity:0}}
-.soup:hover{border-color:var(--acc)}
-.soup.locked{cursor:default;opacity:.75}
-.soup.locked:hover{border-color:var(--line)}
-.soup .meta{display:flex;gap:8px;font-size:12px;color:var(--mut);font-family:ui-monospace,Menlo,monospace;letter-spacing:.05em}
-.soup .meta .d{color:var(--acc)}
-.soup h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:20px;margin:8px 0 6px}
-.soup p{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.soup .foot{margin-top:12px;font-size:13px;color:var(--acc)}
-.soup.locked .foot{color:var(--mut)}
-footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;color:var(--mut);font-size:13px;text-align:center}
-.view{display:none}.view.on{display:block}
-.game{max-width:720px;margin:26px auto 40px}
-.ghead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.ghead h2{font-family:"Songti SC",STSong,Georgia,serif;font-size:26px}
-.ghead .stat{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut)}
-.surface{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:4px;padding:18px 20px;margin:16px 0;font-size:16.5px;line-height:1.8}
-.clues{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-.clue{font-size:12.5px;border:1px dashed var(--line);color:var(--mut);border-radius:99px;padding:3px 12px}
-.clue.hit{border:1px solid var(--good);color:var(--good);border-style:solid}
-.chat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;height:340px;overflow-y:auto;margin-top:12px}
-.msg{margin:10px 0;display:flex}
-.msg .b{max-width:82%;padding:9px 14px;border-radius:10px;font-size:15px;line-height:1.6;white-space:pre-wrap}
-.msg.me{justify-content:flex-end}
-.msg.me .b{background:var(--acc);color:#1d1503;border-bottom-right-radius:2px}
-.msg.host .b{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:2px}
-.msg.sys{justify-content:center}
-.msg.sys .b{background:none;color:var(--mut);font-size:13px;font-family:ui-monospace,Menlo,monospace}
-.verdict{font-weight:700}
-.v-yes{color:var(--good)}.v-no{color:#e07a5f}.v-irr{color:var(--mut)}.v-close{color:var(--acc)}
-.askrow{display:flex;gap:8px;margin-top:12px}
-.askrow input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:12px 14px;font-size:15px;font-family:inherit}
-.askrow input:focus{outline:1px solid var(--acc)}
-.btn{background:var(--acc);color:#1d1503;border:none;border-radius:4px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
-.btn:hover{background:#eeb76e}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--acc);background:transparent}
-.btn.red{background:var(--acc2);color:#fff}
+.hd .r{margin-left:auto;font-size:12.5px;color:var(--mut)}
+.heroart{position:relative;border-radius:16px;overflow:hidden;margin-top:18px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(240,168,72,.22)}
+.heroart img{display:block;width:100%;height:auto}
+.heroart .veil{position:absolute;inset:auto 0 0 0;padding:44px 22px 18px;background:linear-gradient(transparent,rgba(5,8,7,.88) 62%);text-align:left}
+.heroart h1{font-family:"Songti SC",STSong,Georgia,serif;font-size:29px;line-height:1.3;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.heroart h1 em{font-style:normal;color:var(--acc)}
+.heroart p{color:#e8dcc4;font-size:14.5px;margin-top:6px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.cta{display:flex;gap:10px;align-items:center;margin:18px 0 4px;flex-wrap:wrap}
+.btn{background:linear-gradient(180deg,#f7bc63,var(--acc));color:#241503;border:none;border-radius:12px;padding:13px 22px;font-weight:700;font-size:15.5px;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(240,168,72,.28)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.03);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.red{background:linear-gradient(180deg,#d84f33,var(--acc2));color:#fff;box-shadow:0 6px 18px rgba(200,64,42,.3)}
 .btn:disabled{opacity:.5;cursor:wait}
-.grow2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.winbox{background:var(--panel);border:2px solid var(--acc);border-radius:6px;padding:28px;text-align:center;margin-top:16px;position:relative;overflow:hidden}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-top:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.demo .t{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.14em;color:var(--acc)}
+.demo p{font-size:14.5px;margin-top:8px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 8px;text-align:center}
+.rule .n{font-family:ui-monospace,Menlo,monospace;color:var(--acc);font-size:11px;letter-spacing:.15em}
+.rule p{font-size:13.5px;color:var(--mut);margin-top:3px}
+h2.sec{font-family:"Songti SC",STSong,Georgia,serif;font-size:24px;margin:30px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.soups{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;padding-bottom:8px}
+.soup{background:linear-gradient(165deg,var(--panel2),var(--panel) 55%);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:transform .15s,border-color .15s;animation:fadeUp .5s both;box-shadow:0 8px 24px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.soup::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.55}
+.soup:active{transform:scale(.98)}
+.soup.locked{cursor:default;opacity:.72}
+.soup .meta{display:flex;gap:8px;font-size:11.5px;color:var(--mut);font-family:ui-monospace,Menlo,monospace;letter-spacing:.05em;align-items:center}
+.pill{border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:0 8px;font-size:11px;line-height:1.7}
+.soup h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:21px;margin:8px 0 6px}
+.soup p{font-size:13.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6}
+.soup .foot{margin-top:12px;font-size:13.5px;color:var(--acc);font-weight:600}
+.soup.locked .foot{color:var(--mut)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.clue.hit{animation:pop .45s}
+.confetti{position:absolute;width:8px;height:14px;top:-10px;animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(360px) rotate(560deg);opacity:0}}
+footer{border-top:1px solid var(--line);margin-top:38px;padding:22px 0 36px;color:var(--mut);font-size:13px;text-align:center}
+.view{display:none}.view.on{display:block}
+.game{max-width:720px;margin:14px auto 40px}
+.backlink{font-size:14px;display:inline-block;padding:6px 0}
+.ghead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:2px}
+.ghead h2{font-family:"Songti SC",STSong,Georgia,serif;font-size:25px}
+.ghead .stat{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut)}
+.storycard{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0 4px;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.storycard .band{height:86px;background:url('https://cdn.jsdelivr.net/gh/acc4museuse/yiwantang@main/assets/band.jpg') center 16%/cover no-repeat}
+.surface{padding:16px 19px;font-size:16.5px;line-height:1.85}
+.clues{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.clue{font-size:12.5px;border:1px dashed var(--line);color:var(--mut);border-radius:99px;padding:4px 12px;transition:all .3s}
+.clue.hit{border:1px solid var(--good);color:#0f1a0c;background:var(--good);font-weight:600;border-style:solid}
+.chat{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;height:360px;overflow-y:auto;margin-top:12px;box-shadow:inset 0 2px 14px rgba(0,0,0,.35)}
+.msg{margin:12px 0;display:flex;gap:9px;align-items:flex-start}
+.msg .av{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid rgba(240,168,72,.55);object-fit:cover;margin-top:2px}
+.msg .b{max-width:80%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.65;white-space:pre-wrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.msg.me{justify-content:flex-end}
+.msg.me .b{background:linear-gradient(180deg,#f7bc63,var(--acc));color:#241503;border-bottom-right-radius:4px;font-weight:500}
+.msg.host .b{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.sys{justify-content:center}
+.msg.sys .b{background:none;box-shadow:none;color:var(--mut);font-size:12.5px;font-family:ui-monospace,Menlo,monospace;padding:2px 8px}
+.verdict{font-weight:800;font-size:16px}
+.v-yes{color:var(--good)}.v-no{color:var(--no)}.v-irr{color:var(--mut)}.v-close{color:var(--acc)}
+.askrow{display:flex;gap:8px;margin-top:12px}
+.askrow input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:13px 15px;font-family:inherit;min-width:0}
+.askrow input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.grow2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.grow2 .btn{padding:10px 15px;font-size:14px;border-radius:11px}
+.hint{font-size:12.5px;color:var(--mut)}
+#starterRow .chip{transition:transform .12s}
+#starterRow .chip:active{transform:scale(.95)}
+.winbox{background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:28px;text-align:center;margin-top:16px;position:relative;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4)}
 .winbox h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:28px;margin-bottom:6px}
 .winbox .rank{font-size:20px;color:var(--acc);margin:8px 0}
 .winbox p{color:var(--mut);font-size:14.5px}
-.winbox .truth{text-align:left;background:var(--panel2);border-radius:4px;padding:16px 18px;margin:16px 0;font-size:15px;line-height:1.8}
-.modal{position:fixed;inset:0;background:rgba(10,8,5,.8);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+.winbox .truth{text-align:left;background:var(--panel2);border-radius:10px;padding:16px 18px;margin:16px 0;font-size:15px;line-height:1.85}
+.modal{position:fixed;inset:0;background:rgba(5,8,7,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
 .modal.on{display:flex}
-.modal .box{background:var(--panel);border:1px solid var(--acc);border-radius:6px;max-width:520px;width:100%;padding:26px}
+.modal .box{background:var(--panel);border:1px solid var(--acc);border-radius:14px;max-width:520px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .modal h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:22px;margin-bottom:10px}
-.modal textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:11px 13px;font-size:15px;font-family:inherit;resize:vertical}
+.modal textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 13px;font-family:inherit;resize:vertical}
 .modal p{color:var(--mut);font-size:14.5px}
-@media(max-width:640px){.hero h1{font-size:30px}.rules{grid-template-columns:1fr}.rule+.rule{border-left:none}.chat{height:300px}}
+@media(max-width:640px){.heroart h1{font-size:24px}.chat{height:320px}.rules{grid-template-columns:repeat(3,1fr);gap:8px}.rule p{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -97,17 +109,23 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
 
 <!-- HOME -->
 <div class="view on" id="v-home"><div class="wrap">
-  <div class="hero">
-    <h1>故事只给你一个开头，<br>真相要你<em>一句句问出来</em>。</h1>
-    <p>主持人知道全部真相，你只能问是非题。问得越准，汤底浮现得越快。</p>
-    <button class="btn" style="font-size:17px;padding:13px 34px;margin-top:14px" onclick="quickStart()">随机开一碗 · 立刻玩</button>
+  <div class="heroart">
+    <img src="https://cdn.jsdelivr.net/gh/acc4museuse/yiwantang@main/assets/hero.jpg" alt="深夜汤馆：老板娘守着一锅热汤">
+    <div class="veil">
+      <h1>故事只给你一个开头，<br>真相要你<em>一句句问出来</em>。</h1>
+      <p>老板知道全部真相，你只能问是非题。问得越准，汤底浮现得越快。</p>
+    </div>
+  </div>
+  <div class="cta">
+    <button class="btn" style="font-size:16.5px;padding:14px 30px" onclick="quickStart()">随机开一碗 · 立刻玩</button>
+    <span class="hint">不用注册 · 一局 3–5 分钟</span>
   </div>
 
-  <div style="max-width:560px;margin:26px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;text-align:left">
-    <div style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.12em;color:var(--acc)">先看一局长什么样</div>
-    <p style="margin-top:10px;font-size:14.5px">你问：<b>他是不是生病了？</b>　主持人：<b style="color:#e07a5f">否。</b></p>
-    <p style="font-size:14.5px">你问：<b>和他够不着的东西有关吗？</b>　主持人：<b style="color:var(--good)">是。</b>关键线索点亮了。</p>
-    <p style="font-size:14.5px;color:var(--mut)">就这么一句句问，直到你敢说出完整真相。</p>
+  <div class="demo">
+    <div class="t">先看一局长什么样</div>
+    <p>你问：<b>他是不是生病了？</b>　老板：<b style="color:var(--no)">否。</b></p>
+    <p>你问：<b>和他够不着的东西有关吗？</b>　老板：<b style="color:var(--good)">是。</b>关键线索点亮了。</p>
+    <p style="color:var(--mut)">就这么一句句问，直到你敢说出完整真相。</p>
   </div>
   <div class="rules">
     <div class="rule"><div class="n">RULE 01</div><p>只能问是非题</p></div>
@@ -115,21 +133,20 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
     <div class="rule"><div class="n">RULE 03</div><p>随时揭汤底定胜负</p></div>
   </div>
   <h2 class="sec">今晚的汤单</h2>
-  <p class="sub">点开任意一碗直接玩，不用注册。</p>
+  <p class="sub">点开任意一碗直接玩。</p>
   <div class="soups" id="soupList"></div>
 </div></div>
 
 <!-- GAME -->
 <div class="view" id="v-game"><div class="wrap"><div class="game">
-  <a href="#" onclick="backHome();return false" style="font-size:14px">← 回汤单</a>
+  <a href="#" class="backlink" onclick="backHome();return false">← 回汤单</a>
   <div class="ghead"><h2 id="gTitle"></h2><span class="stat" id="gStat"></span></div>
-  <div class="surface" id="gSurface"></div>
+  <div class="storycard"><div class="band"></div><div class="surface" id="gSurface"></div></div>
   <div class="clues" id="gClues"></div>
   <div class="chat" id="gChat"></div>
-  <div class="grow2" style="margin-top:10px"><span class="hint" id="sndTgl" style="cursor:pointer" onclick="toggleSound()">声音：开</span><span class="hint">主持人会念出回答，戴耳机体验更好</span></div>
-  <div id="starterRow" style="display:none;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+  <div class="grow2" style="margin-top:10px"><span class="hint" id="sndTgl" style="cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:3px 12px" onclick="toggleSound()">声音：开</span><span class="hint">老板会念出回答，戴耳机体验更好</span></div>
   <div class="askrow">
-    <input id="gInput" placeholder="问一个是非问题，比如：这件事和天气有关吗？" maxlength="120"
+    <input id="gInput" placeholder="问个是非问题，如：和天气有关吗？" maxlength="120"
       onkeydown="if(event.key==='Enter')ask()">
     <button class="btn ghost" id="micBtn" onclick="toggleMic()">说话提问</button>
     <button class="btn" id="askBtn" onclick="ask()">提问</button>
@@ -194,10 +211,12 @@ surface:"毕业十年聚会，全班拍了一张合影。照片洗出来后，�
 surface:"连续七天，凌晨三点整，她家的门都会被敲响三下。监控里，门外空无一人。第八天，她没有等敲门声，而是提前打开了门。（筹备中）"}
 ];
 let G = null;
-let SND = true, recog = null, listening = false;
+let SND = true, recog = null, listening = false, primed = false;
+const BOSS_AV = 'https://cdn.jsdelivr.net/gh/acc4museuse/yiwantang@main/assets/boss.jpg';
 function beep(freq, dur, type, vol, when){
   try{
     const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+    if(ctx.state === 'suspended') ctx.resume();
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type||'sine'; o.frequency.value = freq;
     g.gain.value = vol||0.08;
@@ -214,26 +233,56 @@ function snd(kind){
   if(kind==='clue') { beep(784,.1,'triangle',.09); beep(1046,.16,'triangle',.09,.09); }
   if(kind==='win') { [523,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.09,i*.11)); }
 }
+function zhVoice(){
+  try{ const vs = speechSynthesis.getVoices(); return vs.find(v=>/zh[-_]/i.test(v.lang||'')) || vs.find(v=>/中文|chinese/i.test(v.name||'')) || null; }catch(e){ return null; }
+}
 function speak(text){
   if(!SND) return;
-  try{ const u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+  try{
+    const u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.06;
+    const v = zhVoice(); if(v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
 }
+function primeAudio(){
+  if(primed) return; primed = true;
+  try{ const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)()); if(ctx.state==='suspended') ctx.resume(); }catch(e){}
+  try{ speechSynthesis.getVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+}
+document.addEventListener('pointerdown', primeAudio, { once:false });
+document.addEventListener('contextmenu', e => { const t = e.target.tagName; if(t !== 'INPUT' && t !== 'TEXTAREA') e.preventDefault(); });
+if('speechSynthesis' in window){ try{ speechSynthesis.onvoiceschanged = ()=>zhVoice(); }catch(e){} }
 function toggleSound(){
   SND = !SND;
   document.getElementById('sndTgl').textContent = SND ? '声音：开' : '声音：关';
   if(!SND){ try{ speechSynthesis.cancel(); }catch(e){} }
+  else primeAudio();
 }
 function toggleMic(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ alert('语音输入需要 Chrome 或 Edge 浏览器。'); return; }
-  if(listening){ recog.stop(); return; }
+  const btn = document.getElementById('micBtn');
+  if(!SR){ btn.style.display = 'none'; return; }
+  if(listening){ try{ recog.stop(); }catch(e){} return; }
+  primeAudio();
   recog = new SR(); recog.lang = 'zh-CN'; recog.interimResults = true;
   const inp = document.getElementById('gInput');
   recog.onresult = e => { let t=''; for(const r of e.results) t += r[0].transcript; inp.value = t; };
-  recog.onend = () => { listening = false; document.getElementById('micBtn').textContent = '说话提问'; if(inp.value.trim()) ask(); };
-  recog.onerror = () => { listening = false; document.getElementById('micBtn').textContent = '说话提问'; };
-  recog.start(); listening = true; document.getElementById('micBtn').textContent = '聆听中…点我停';
+  recog.onend = () => { listening = false; btn.textContent = '说话提问'; if(inp.value.trim()) ask(); };
+  recog.onerror = e => {
+    listening = false; btn.textContent = '说话提问';
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture'){
+      btn.style.display = 'none';
+      sysMsg('这个浏览器用不了语音输入，已把麦克风按钮收起，打字提问就好。');
+    }
+  };
+  try{ recog.start(); listening = true; btn.textContent = '聆听中…点我停'; }
+  catch(e){ btn.style.display = 'none'; }
 }
+window.addEventListener('load', () => {
+  if(!(window.SpeechRecognition || window.webkitSpeechRecognition)){
+    const b = document.getElementById('micBtn'); if(b) b.style.display = 'none';
+  }
+});
 function quickStart(){
   const free = SOUPS.filter(s=>!s.locked);
   startGame(free[Math.floor(Math.random()*free.length)].id);
@@ -258,22 +307,25 @@ function esc(t){ const d=document.createElement('div'); d.textContent=t||''; ret
 
 function startGame(id){
 const s = SOUPS.find(x=>x.id===id);
-G = { id, title:s.title, keys:s.keys, hits:new Set(), q:0, t0:Date.now(), hints:2, over:false};
+G = { id, title:s.title, keys:s.keys, hits:new Set(), q:0, t0:Date.now(), hints:2, over:false, asked:[], dry:0 };
 document.getElementById('gTitle').textContent = '《'+s.title+'》';
 document.getElementById('gSurface').textContent = s.surface;
 document.getElementById('gWin').innerHTML = '';
 document.getElementById('hintBtn').textContent = '要个提示（剩 2）';
 renderClues(); renderStat();
 document.getElementById('gChat').innerHTML = '';
-sysMsg('汤已上桌。开始提问吧——记住，只能问是非题。');
+addMsg('host', '汤上桌了，我是这家小馆的老板，真相都在我心里。<b>你只能问能回答「是 / 否」的问题</b>，问中要害，我替你点亮线索。没头绪，就点下面任意一句，先感受一轮。');
+renderStarters(s);
 show('game');
 try{ navigator.sendBeacon('/api/ping?e=start');}catch(e){}
 }
 function renderStarters(s){
-  const row = document.getElementById('starterRow');
-  if(!s.starters){ row.style.display = 'none'; return; }
-  row.style.display = 'flex';
-  row.innerHTML = s.starters.map(q=>`<button class="chip" style="background:var(--panel);border:1px solid var(--line);color:var(--acc);border-radius:99px;padding:6px 14px;font-size:13.5px;cursor:pointer" onclick="askStarter(this)">${q}</button>`).join('');
+  const old = document.getElementById('starterRow'); if(old) old.remove();
+  if(!s.starters) return;
+  const row = document.createElement('div'); row.id = 'starterRow';
+  row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px 43px';
+  row.innerHTML = s.starters.map(q=>`<button class="chip" style="background:var(--panel2);border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:7px 14px;font-size:13.5px;cursor:pointer;font-family:inherit" onclick="askStarter(this)">${q}</button>`).join('');
+  const c = document.getElementById('gChat'); c.appendChild(row); c.scrollTop = c.scrollHeight;
 }
 function askStarter(btn){
   const inp = document.getElementById('gInput'); inp.value = btn.textContent; ask();
@@ -295,7 +347,8 @@ setInterval(()=>{ if(G &&!G.over) renderStat();}, 1000);
 function addMsg(cls, html){
 const c = document.getElementById('gChat');
 const d = document.createElement('div'); d.className = 'msg '+cls;
-d.innerHTML = `<div class="b">${html}</div>`; c.appendChild(d); c.scrollTop = c.scrollHeight;
+const av = cls === 'host' ? `<img class="av" src="${BOSS_AV}" alt="">` : '';
+d.innerHTML = av + `<div class="b">${html}</div>`; c.appendChild(d); c.scrollTop = c.scrollHeight;
 }
 function sysMsg(t){ addMsg('sys', esc(t));}
 
@@ -311,25 +364,29 @@ const q = inp.value.trim(); if(!q) return;
 inp.value = '';
 addMsg('me', esc(q)); G.q++; G.asked.push(q); renderStat(); snd('send'); maybeHideStarters();
 const btn = document.getElementById('askBtn'); btn.disabled = true; btn.textContent = '主持中…';
-  const typing = document.createElement('div'); typing.className = 'msg host'; typing.id = 'typingRow';
-  typing.innerHTML = '<div class="b" style="color:var(--mut)">老板想了想…</div>';
-  document.getElementById('gChat').appendChild(typing); document.getElementById('gChat').scrollTop = 1e9;
+const typing = document.createElement('div'); typing.className = 'msg host'; typing.id = 'typingRow';
+typing.innerHTML = `<img class="av" src="${BOSS_AV}" alt=""><div class="b" style="color:var(--mut)">老板想了想…</div>`;
+document.getElementById('gChat').appendChild(typing); document.getElementById('gChat').scrollTop = 1e9;
 try{
 const d = await api('/api/ask', { soup:G.id, q, hits:[...G.hits]});
+const tr = document.getElementById('typingRow'); if(tr) tr.remove();
 const vmap = { yes:['是','v-yes'], no:['否','v-no'], irr:['不相关','v-irr'], close:['有点接近','v-close']};
 const v = vmap[d.v] || vmap.irr;
 let html = `<span class="verdict ${v[1]}">${v[0]}。</span> ` + esc(d.say||'');
 addMsg('host', html);
-if(d.keyHit!== null && d.keyHit!== undefined &&!G.hits.has(d.keyHit)){
-G.hits.add(d.keyHit);
-if(d.keyLabel){ const el = document.getElementById('clue'+d.keyHit); if(el) el.textContent = '✓ ' + d.keyLabel;}
+snd(d.v==='yes'||d.v==='close' ? 'yes' : d.v==='no' ? 'no' : 'send');
+speak(v[0] + '。' + (d.say||''));
+if(d.keyHit !== null && d.keyHit !== undefined && !G.hits.has(d.keyHit)){
+G.hits.add(d.keyHit); G.dry = 0; snd('clue');
 renderClues();
-sysMsg(`关键线索点亮 ${G.hits.size}/${G.keys}`);
+sysMsg(`关键线索点亮 ${G.hits.size}/${G.keys}，离汤底又近了一步。`);
+} else {
+G.dry++;
+if(G.dry === 5){ sysMsg('卡住了？点下面「没思路了 · 帮我想想」，老板给你递三个好问题。'); G.dry = 0; }
 }
-}catch(e){ const tr2 = document.getElementById('typingRow'); if(tr2) tr2.remove(); addMsg('host', '老板刚走神了，这个问题没听清，再问一次吧。'); G.q--; renderStat();}
+}catch(e){ const tr = document.getElementById('typingRow'); if(tr) tr.remove(); addMsg('host', '老板刚走神了，这个问题没听清，再问一次吧。'); G.q--; G.asked.pop(); renderStat();}
 btn.disabled = false; btn.textContent = '提问';
 }
-
 async function useHint(){
 if(!G || G.over) return;
 if(G.hints <= 0){ sysMsg('这碗汤的提示用完了，靠自己啦。'); return;}
