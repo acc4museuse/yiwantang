@@ -28,7 +28,14 @@ header{border-bottom:1px solid var(--line)}
 h2.sec{font-family:"Songti SC",STSong,Georgia,serif;font-size:24px;margin:34px 0 6px}
 .sub{color:var(--mut);font-size:14.5px;margin-bottom:16px}
 .soups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding-bottom:10px}
-.soup{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;cursor:pointer;transition:border-color .15s}
+.soup{background:linear-gradient(160deg,var(--panel),#241b12);border:1px solid var(--line);border-radius:6px;padding:20px;cursor:pointer;transition:border-color .15s,transform .15s;animation:fadeUp .5s both}
+.soup:hover{transform:translateY(-3px)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.clue.hit{animation:pop .45s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.confetti{position:absolute;width:8px;height:14px;top:-10px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(340px) rotate(560deg);opacity:0}}
 .soup:hover{border-color:var(--acc)}
 .soup.locked{cursor:default;opacity:.75}
 .soup.locked:hover{border-color:var(--line)}
@@ -68,7 +75,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
 .btn.red{background:var(--acc2);color:#fff}
 .btn:disabled{opacity:.5;cursor:wait}
 .grow2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.winbox{background:var(--panel);border:2px solid var(--acc);border-radius:6px;padding:28px;text-align:center;margin-top:16px}
+.winbox{background:var(--panel);border:2px solid var(--acc);border-radius:6px;padding:28px;text-align:center;margin-top:16px;position:relative;overflow:hidden}
 .winbox h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:28px;margin-bottom:6px}
 .winbox .rank{font-size:20px;color:var(--acc);margin:8px 0}
 .winbox p{color:var(--mut);font-size:14.5px}
@@ -92,15 +99,16 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
 <div class="view on" id="v-home"><div class="wrap">
   <div class="hero">
     <h1>故事只给你一个开头，<br>真相要你<em>一句句问出来</em>。</h1>
-    <p>这就是海龟汤：主持人知道全部真相，你只能提能用“是 / 否”回答的问题。问得越准，汤底浮现得越快。看看你几问能破一碗汤。</p>
+    <p>主持人知道全部真相，你只能问是非题。问得越准，汤底浮现得越快。</p>
+    <button class="btn" style="font-size:17px;padding:13px 34px;margin-top:14px" onclick="quickStart()">随机开一碗 · 立刻玩</button>
   </div>
   <div class="rules">
-    <div class="rule"><div class="n">RULE 01</div><p>只能问是非题<br>主持人只答：是 · 否 · 不相关</p></div>
-    <div class="rule"><div class="n">RULE 02</div><p>问中关键点<br>会点亮“关键线索”进度</p></div>
-    <div class="rule"><div class="n">RULE 03</div><p>觉得通了<br>随时“揭汤底”一锤定音</p></div>
+    <div class="rule"><div class="n">RULE 01</div><p>只能问是非题</p></div>
+    <div class="rule"><div class="n">RULE 02</div><p>问中要害，点亮线索</p></div>
+    <div class="rule"><div class="n">RULE 03</div><p>随时揭汤底定胜负</p></div>
   </div>
   <h2 class="sec">今晚的汤单</h2>
-  <p class="sub">免费汤先上。带锁的是筹备中的汤包，上新会先通知留过邮箱的朋友。</p>
+  <p class="sub">点开任意一碗直接玩，不用注册。</p>
   <div class="soups" id="soupList"></div>
 </div></div>
 
@@ -111,13 +119,16 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
   <div class="surface" id="gSurface"></div>
   <div class="clues" id="gClues"></div>
   <div class="chat" id="gChat"></div>
+  <div class="grow2" style="margin-top:10px"><span class="hint" id="sndTgl" style="cursor:pointer" onclick="toggleSound()">声音：开</span><span class="hint">主持人会念出回答，戴耳机体验更好</span></div>
   <div class="askrow">
     <input id="gInput" placeholder="问一个是非问题，比如：这件事和天气有关吗？" maxlength="120"
       onkeydown="if(event.key==='Enter')ask()">
+    <button class="btn ghost" id="micBtn" onclick="toggleMic()">说话提问</button>
     <button class="btn" id="askBtn" onclick="ask()">提问</button>
   </div>
   <div class="grow2">
     <button class="btn ghost" id="hintBtn" onclick="useHint()">要个提示（剩 2）</button>
+    <button class="btn ghost" id="assistBtn" onclick="useAssist()">没思路了 · 帮我想想</button>
     <button class="btn ghost" onclick="openGuess()">我猜到汤底了</button>
     <span style="flex:1"></span>
     <button class="btn ghost" onclick="giveUp()">直接看汤底</button>
@@ -165,6 +176,50 @@ surface:"毕业十年聚会，全班拍了一张合影。照片洗出来后，�
 surface:"连续七天，凌晨三点整，她家的门都会被敲响三下。监控里，门外空无一人。第八天，她没有等敲门声，而是提前打开了门。（筹备中）"}
 ];
 let G = null;
+let SND = true, recog = null, listening = false;
+function beep(freq, dur, type, vol, when){
+  try{
+    const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type||'sine'; o.frequency.value = freq;
+    g.gain.value = vol||0.08;
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + (when||0);
+    o.start(t); g.gain.exponentialRampToValueAtTime(0.0001, t + (dur||0.12)); o.stop(t + (dur||0.12) + 0.02);
+  }catch(e){}
+}
+function snd(kind){
+  if(!SND) return;
+  if(kind==='send') beep(520, .07, 'triangle', .05);
+  if(kind==='yes') { beep(660,.09,'sine',.07); beep(880,.12,'sine',.07,.08); }
+  if(kind==='no') beep(220, .14, 'sine', .06);
+  if(kind==='clue') { beep(784,.1,'triangle',.09); beep(1046,.16,'triangle',.09,.09); }
+  if(kind==='win') { [523,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.09,i*.11)); }
+}
+function speak(text){
+  if(!SND) return;
+  try{ const u = new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+function toggleSound(){
+  SND = !SND;
+  document.getElementById('sndTgl').textContent = SND ? '声音：开' : '声音：关';
+  if(!SND){ try{ speechSynthesis.cancel(); }catch(e){} }
+}
+function toggleMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert('语音输入需要 Chrome 或 Edge 浏览器。'); return; }
+  if(listening){ recog.stop(); return; }
+  recog = new SR(); recog.lang = 'zh-CN'; recog.interimResults = true;
+  const inp = document.getElementById('gInput');
+  recog.onresult = e => { let t=''; for(const r of e.results) t += r[0].transcript; inp.value = t; };
+  recog.onend = () => { listening = false; document.getElementById('micBtn').textContent = '说话提问'; if(inp.value.trim()) ask(); };
+  recog.onerror = () => { listening = false; document.getElementById('micBtn').textContent = '说话提问'; };
+  recog.start(); listening = true; document.getElementById('micBtn').textContent = '聆听中…点我停';
+}
+function quickStart(){
+  const free = SOUPS.filter(s=>!s.locked);
+  startGame(free[Math.floor(Math.random()*free.length)].id);
+}
 
 function renderSoups(){
 document.getElementById('soupList').innerHTML = SOUPS.map(s=>`
@@ -224,7 +279,7 @@ if(!G || G.over) return;
 const inp = document.getElementById('gInput');
 const q = inp.value.trim(); if(!q) return;
 inp.value = '';
-addMsg('me', esc(q)); G.q++; renderStat();
+addMsg('me', esc(q)); G.q++; G.asked.push(q); renderStat(); snd('send');
 const btn = document.getElementById('askBtn'); btn.disabled = true; btn.textContent = '主持中…';
 try{
 const d = await api('/api/ask', { soup:G.id, q, hits:[...G.hits]});
@@ -250,6 +305,22 @@ const d = await api('/api/hint', { soup:G.id, used: 2 - G.hints});
 if(d.hint){ G.hints--; document.getElementById('hintBtn').textContent = `要个提示（剩 ${G.hints}）`; addMsg('host', '<span class="verdict v-close">提示。</span> ' + esc(d.hint));}
 }catch(e){ sysMsg('提示没端上来，再试一次。');}
 }
+
+
+async function useAssist(){
+  if(!G || G.over) return;
+  const btn = document.getElementById('assistBtn'); btn.disabled = true; btn.textContent = '主持人想想…';
+  try{
+    const d = await api('/api/assist', { soup:G.id, asked:G.asked.slice(-14), hits:[...G.hits] });
+    if(d.qs && d.qs.length){
+      G.q += 2; renderStat();
+      addMsg('host', '<span class="verdict v-close">给你递三个问题方向（助攻计 2 题）：</span><br>' + d.qs.map(q=>`<a href="#" onclick="fillQ(this);return false" style="color:var(--acc)">${esc(q)}</a>`).join('<br>'));
+      sysMsg('点任意一句就能直接拿去问。');
+    }
+  }catch(e){ sysMsg('助攻没递上来，再试一次。'); }
+  btn.disabled = false; btn.textContent = '没思路了 · 帮我想想';
+}
+function fillQ(a){ const inp = document.getElementById('gInput'); inp.value = a.textContent; inp.focus(); }
 
 function openGuess(){ if(G &&!G.over) document.getElementById('mGuess').classList.add('on');}
 function closeGuess(){ document.getElementById('mGuess').classList.remove('on');}
