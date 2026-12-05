@@ -102,6 +102,13 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
     <p>主持人知道全部真相，你只能问是非题。问得越准，汤底浮现得越快。</p>
     <button class="btn" style="font-size:17px;padding:13px 34px;margin-top:14px" onclick="quickStart()">随机开一碗 · 立刻玩</button>
   </div>
+
+  <div style="max-width:560px;margin:26px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;text-align:left">
+    <div style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.12em;color:var(--acc)">先看一局长什么样</div>
+    <p style="margin-top:10px;font-size:14.5px">你问：<b>他是不是生病了？</b>　主持人：<b style="color:#e07a5f">否。</b></p>
+    <p style="font-size:14.5px">你问：<b>和他够不着的东西有关吗？</b>　主持人：<b style="color:var(--good)">是。</b>关键线索点亮了。</p>
+    <p style="font-size:14.5px;color:var(--mut)">就这么一句句问，直到你敢说出完整真相。</p>
+  </div>
   <div class="rules">
     <div class="rule"><div class="n">RULE 01</div><p>只能问是非题</p></div>
     <div class="rule"><div class="n">RULE 02</div><p>问中要害，点亮线索</p></div>
@@ -120,6 +127,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
   <div class="clues" id="gClues"></div>
   <div class="chat" id="gChat"></div>
   <div class="grow2" style="margin-top:10px"><span class="hint" id="sndTgl" style="cursor:pointer" onclick="toggleSound()">声音：开</span><span class="hint">主持人会念出回答，戴耳机体验更好</span></div>
+  <div id="starterRow" style="display:none;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
   <div class="askrow">
     <input id="gInput" placeholder="问一个是非问题，比如：这件事和天气有关吗？" maxlength="120"
       onkeydown="if(event.key==='Enter')ask()">
@@ -163,13 +171,23 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 36px;colo
 <script>
 const SOUPS = [
 { id:"anniu", title:"够不到的按钮", cat:"入门 · 生活", diff:"简单", keys:3,
-surface:"一个男人住在 14 楼。每天早上，他坐电梯直接下到 1 楼；晚上回来时，却只坐到 10 楼，然后走楼梯上 14 楼。但奇怪的是——下雨天，他会直接坐电梯到 14 楼。他身体健康，电梯也没有故障。这是怎么回事？"},
+surface:"一个男人住在 14 楼。每天早上，他坐电梯直接下到 1 楼；晚上回来时，却只坐到 10 楼，然后走楼梯上 14 楼。但奇怪的是——下雨天，他会直接坐电梯到 14 楼。他身体健康，电梯也没有故障。这是怎么回事？",
+   starters:["这件事和他的身体有关吗？","电梯是不是出故障了？","他是故意只坐到 10 楼的吗？"] },
 { id:"yibei", title:"一杯水与一把枪", cat:"经典 · 脑筋急转弯", diff:"中等", keys:3,
-surface:"一个男人走进酒吧，向酒保要了一杯水。酒保看了他一眼，突然掏出一把枪指着他。男人愣了一下，然后微笑着说：“谢谢。”转身离开了酒吧。他没有喝到那杯水，却心满意足。为什么？"},
+surface:"一个男人走进酒吧，向酒保要了一杯水。酒保看了他一眼，突然掏出一把枪指着他。男人愣了一下，然后微笑着说：“谢谢。”转身离开了酒吧。他没有喝到那杯水，却心满意足。为什么？",
+   starters:["这个男人是不是生病了？","酒保认识这个男人吗？","他要水是为了解渴吗？"] },
 { id:"gangqin", title:"隔壁的钢琴声", cat:"悬疑 · 温情", diff:"中等", keys:4,
-surface:"独居老人每晚都能听见隔壁传来钢琴声，断断续续，持续了三年，他从不觉得吵。某天晚上，钢琴声没有响起。老人立刻报了警。警察赶到后，老人长舒一口气，连声道谢。隔壁到底发生了什么？"},
+surface:"独居老人每晚都能听见隔壁传来钢琴声，断断续续，持续了三年，他从不觉得吵。某天晚上，钢琴声没有响起。老人立刻报了警。警察赶到后，老人长舒一口气，连声道谢。隔壁到底发生了什么？",
+   starters:["隔壁住的是位老人吗？","钢琴声是提前录好的吗？","那天晚上是停电了吗？"] },
 { id:"huochai", title:"沙漠里的火柴", cat:"经典 · 推理", diff:"困难", keys:4,
-surface:"一个人被发现死在沙漠中央，手里紧紧攥着一根没用过的火柴。周围几公里内没有任何脚印、车辙，也没有水源和建筑物。他是怎么来到这里的？那根火柴又意味着什么？"},
+surface:"一个人被发现死在沙漠中央，手里紧紧攥着一根没用过的火柴。周围几公里内没有任何脚印、车辙，也没有水源和建筑物。他是怎么来到这里的？那根火柴又意味着什么？",
+   starters:["他是自己走进沙漠的吗？","火柴是用来点火的吗？","他是脱水而死的吗？"] },
+{ id:"feimao", title:"减肥的猫", cat:"轻松 · 日常", diff:"简单", keys:3,
+   surface:"主人给胖猫减肥：每天定量喂食、认真称重，一个月一克都没多喂。可一个月后，猫不但没瘦，反而胖了两斤。家里只有主人一个人住，也从没有别人来过。这猫是怎么胖起来的？",
+   starters:["猫是不是偷吃了家里的食物？","这件事和邻居有关吗？","猫白天会离开家吗？"] },
+{ id:"zuowei", title:"最后一排的空座", cat:"温情 · 故事", diff:"中等", keys:4,
+   surface:"一家老电影院最后一排正中间的位置，常年被人包下，却从不见有人来坐。售票员也从不把这个位置卖给别人，哪怕全场满座。这个位置，到底是留给谁的？",
+   starters:["包座位的是同一个人吗？","他不来是因为身体不便吗？","这个座位对他有特殊意义吗？"] },
 { id:"heying", title:"迟到的合影", cat:"汤包 · 温情", diff:"中等", locked:true,
 surface:"毕业十年聚会，全班拍了一张合影。照片洗出来后，大家发现照片里多了一个人——却没有一个人害怕，反而都红了眼眶。（筹备中）"},
 { id:"qiaomen", title:"凌晨三点的敲门声", cat:"汤包 · 悬疑", diff:"困难", locked:true,
@@ -251,6 +269,18 @@ sysMsg('汤已上桌。开始提问吧——记住，只能问是非题。');
 show('game');
 try{ navigator.sendBeacon('/api/ping?e=start');}catch(e){}
 }
+function renderStarters(s){
+  const row = document.getElementById('starterRow');
+  if(!s.starters){ row.style.display = 'none'; return; }
+  row.style.display = 'flex';
+  row.innerHTML = s.starters.map(q=>`<button class="chip" style="background:var(--panel);border:1px solid var(--line);color:var(--acc);border-radius:99px;padding:6px 14px;font-size:13.5px;cursor:pointer" onclick="askStarter(this)">${q}</button>`).join('');
+}
+function askStarter(btn){
+  const inp = document.getElementById('gInput'); inp.value = btn.textContent; ask();
+}
+function maybeHideStarters(){
+  if(G && G.q >= 3){ const r = document.getElementById('starterRow'); if(r) r.style.display = 'none'; }
+}
 function renderClues(){
 let h = '';
 for(let i=0;i<G.keys;i++) h += `<span class="clue${G.hits.has(i)?' hit':''}" id="clue${i}">${G.hits.has(i)?'已点亮':'关键线索 '+(i+1)}</span>`;
@@ -279,8 +309,11 @@ if(!G || G.over) return;
 const inp = document.getElementById('gInput');
 const q = inp.value.trim(); if(!q) return;
 inp.value = '';
-addMsg('me', esc(q)); G.q++; G.asked.push(q); renderStat(); snd('send');
+addMsg('me', esc(q)); G.q++; G.asked.push(q); renderStat(); snd('send'); maybeHideStarters();
 const btn = document.getElementById('askBtn'); btn.disabled = true; btn.textContent = '主持中…';
+  const typing = document.createElement('div'); typing.className = 'msg host'; typing.id = 'typingRow';
+  typing.innerHTML = '<div class="b" style="color:var(--mut)">老板想了想…</div>';
+  document.getElementById('gChat').appendChild(typing); document.getElementById('gChat').scrollTop = 1e9;
 try{
 const d = await api('/api/ask', { soup:G.id, q, hits:[...G.hits]});
 const vmap = { yes:['是','v-yes'], no:['否','v-no'], irr:['不相关','v-irr'], close:['有点接近','v-close']};
@@ -293,7 +326,7 @@ if(d.keyLabel){ const el = document.getElementById('clue'+d.keyHit); if(el) el.t
 renderClues();
 sysMsg(`关键线索点亮 ${G.hits.size}/${G.keys}`);
 }
-}catch(e){ addMsg('host', '主持人刚走神了，这个问题没听清，再问一次吧。'); G.q--; renderStat();}
+}catch(e){ const tr2 = document.getElementById('typingRow'); if(tr2) tr2.remove(); addMsg('host', '老板刚走神了，这个问题没听清，再问一次吧。'); G.q--; renderStat();}
 btn.disabled = false; btn.textContent = '提问';
 }
 
